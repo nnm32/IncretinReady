@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incretin READY Risk Explorer</title>
+
+  <style>
+    :root{
+      --bg:#07111f;
+      --card:#101b2d;
+      --card2:#17263d;
+      --gold:#facc15;
+      --gold2:#fde68a;
+      --text:#f8fafc;
+      --muted:#cbd5e1;
+      --line:rgba(255,255,255,.1);
+      --green:#34d399;
+      --red:#fb7185;
+      --orange:#fb923c;
+    }
+
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:Inter,system-ui,sans-serif;
+      background:
+      radial-gradient(circle at top left, rgba(250,204,21,.15), transparent 30%),
+      linear-gradient(145deg,#020617 0%,#07111f 40%,#0f172a 100%);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .container{
+      width:min(1180px,94vw);
+      margin:auto;
+      padding:30px 0 60px;
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:22px;
+      margin-bottom:24px;
+    }
+
+    .card{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:28px;
+      backdrop-filter:blur(14px);
+    }
+
+    .badge{
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:rgba(250,204,21,.12);
+      border:1px solid rgba(250,204,21,.3);
+      color:var(--gold2);
+      font-weight:700;
+      font-size:13px;
+      margin-bottom:16px;
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(44px,7vw,84px);
+      line-height:.92;
+      letter-spacing:-.07em;
+    }
+
+    .subtitle{
+      color:var(--muted);
+      line-height:1.6;
+      font-size:18px;
+      margin-top:18px;
+    }
+
+    .warning{
+      margin-top:20px;
+      padding:14px;
+      border-radius:18px;
+      border:1px solid rgba(251,113,133,.25);
+      background:rgba(251,113,133,.08);
+      color:#ffe4e6;
+      line-height:1.5;
+      font-size:14px;
+    }
+
+    .ready-box{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      height:100%;
+    }
+
+    .ready{
+      font-size:96px;
+      line-height:.9;
+      font-weight:900;
+      color:var(--gold);
+      letter-spacing:-.08em;
+    }
+
+    .tabs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+
+    .tab-btn{
+      border:none;
+      padding:12px 16px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      background:rgba(255,255,255,.06);
+      color:var(--muted);
+      border:1px solid var(--line);
+    }
+
+    .tab-btn.active{
+      background:var(--gold);
+      color:#111827;
+    }
+
+    .tab{
+      display:none;
+    }
+
+    .tab.active{
+      display:block;
+    }
+
+    h2{
+      margin-top:0;
+      font-size:34px;
+      letter-spacing:-.04em;
+    }
+
+    .lead{
+      color:var(--muted);
+      line-height:1.7;
+      margin-bottom:24px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:14px;
+    }
+
+    .domain{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:18px;
+    }
+
+    .domain .letter{
+      color:var(--gold);
+      font-size:34px;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+
+    .domain h3{
+      margin:0 0 8px;
+      font-size:17px;
+    }
+
+    .domain p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.5;
+      font-size:14px;
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:22px;
+    }
+
+    .check{
+      display:flex;
+      gap:12px;
+      margin-bottom:12px;
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+    }
+
+    .check b{
+      display:block;
+      margin-bottom:4px;
+    }
+
+    .check small{
+      color:var(--muted);
+      line-height:1.4;
+    }
+
+    .range{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      margin-bottom:12px;
+    }
+
+    input[type=range]{
+      width:100%;
+      accent-color:var(--gold);
+    }
+
+    .result{
+      background:linear-gradient(180deg, rgba(250,204,21,.12), rgba(255,255,255,.04));
+      border:1px solid rgba(250,204,21,.22);
+      border-radius:24px;
+      padding:24px;
+    }
+
+    .score{
+      font-size:74px;
+      line-height:.9;
+      font-weight:900;
+      color:var(--gold);
+      letter-spacing:-.08em;
+    }
+
+    .tier{
+      display:inline-block;
+      margin:8px 0 18px;
+      padding:10px 14px;
+      border-radius:999px;
+      font-weight:800;
+    }
+
+    .tier.high{
+      background:rgba(251,113,133,.14);
+      color:#fecdd3;
+    }
+
+    .tier.mod{
+      background:rgba(251,146,60,.14);
+      color:#fed7aa;
+    }
+
+    .tier.low{
+      background:rgba(52,211,153,.14);
+      color:#bbf7d0;
+    }
+
+    ul{
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .ref-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+
+    .ref{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color:var(--muted);
+      line-height:1.5;
+      font-size:14px;
+    }
+
+    .footer{
+      margin-top:30px;
+      text-align:center;
+      color:#94a3b8;
+      font-size:13px;
+    }
+
+    @media(max-width:900px){
+      .hero,.two-col,.grid,.ref-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <section class="hero">
+
+    <div class="card">
+
+      <div class="badge">
+        Concept Prototype • Educational Use Only
+      </div>
+
+      <h1>
+        Incretin Off-Ramp Readiness
+      </h1>
+
+      <p class="subtitle">
+        A conceptual prototype exploring how future obesity medicine research may structure discussions around incretin continuation, de-escalation, relapse risk, and longitudinal monitoring.
+      </p>
+
+      <div class="warning">
+        <b>Important:</b> This prototype is not validated, not clinical guidance, and must not be used to recommend stopping, tapering, delaying, or changing incretin therapy. All medication decisions require clinician supervision and individualized shared decision-making.
+      </div>
+
+    </div>
+
+    <div class="card ready-box">
+
+      <div class="ready">
+        READY
+      </div>
+
+      <p class="subtitle">
+        <b>Readiness Evaluation for Adaptive De-escalation in obesitY</b>
+      </p>
+
+    </div>
+
+  </section>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('framework', this)">1. READY Framework</button>
+    <button class="tab-btn" onclick="showTab('calculator', this)">2. Sample Risk Explorer</button>
+    <button class="tab-btn" onclick="showTab('support', this)">3. Monitoring Concepts</button>
+    <button class="tab-btn" onclick="showTab('refs', this)">4. References</button>
+  </div>
+
+  <!-- FRAMEWORK -->
+
+  <section id="framework" class="tab active card">
+
+    <h2>The READY Framework</h2>
+
+    <p class="lead">
+      The goal is not to identify who “should stop” incretin therapy. The goal is to structure the risk domains future research may need to evaluate.
+    </p>
+
+    <div class="grid">
+
+      <div class="domain">
+        <div class="letter">R</div>
+        <h3>Reversible Driver</h3>
+        <p>
+          Was the primary driver of weight gain corrected?
+        </p>
+      </div>
+
+      <div class="domain">
+        <div class="letter">E</div>
+        <h3>Excess Disease Burden</h3>
+        <p>
+          T2DM, CVD, OSA, MASH, or severe obesity biology.
+        </p>
+      </div>
+
+      <div class="domain">
+        <div class="letter">A</div>
+        <h3>Adaptive Lifestyle Stability</h3>
+        <p>
+          Structured physical activity, nutrition, self-monitoring, and behavioral durability.
+        </p>
+      </div>
+
+      <div class="domain">
+        <div class="letter">D</div>
+        <h3>Degree of Drug-Mediated Loss</h3>
+        <p>
+          Larger pharmacologic weight loss may carry greater rebound risk.
+        </p>
+      </div>
+
+      <div class="domain">
+        <div class="letter">Y</div>
+        <h3>Yield of Continuing Therapy</h3>
+        <p>
+          Ongoing cardiometabolic, glycemic, sleep, or liver benefit from continued therapy.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="warning" style="margin-top:22px;">
+      Core principle: Reaching a “normal BMI” does not necessarily eliminate underlying obesity biology or remove benefit from ongoing therapy.
+    </div>
+
+  </section>
+
+  <!-- CALCULATOR -->
+
+  <section id="calculator" class="tab card">
+
+    <h2>Sample Risk Explorer</h2>
+
+    <p class="lead">
+      This is a sample educational calculation only. It is intentionally conservative and not validated.
+    </p>
+
+    <div class="two-col">
+
+      <div>
+
+        <label class="check">
+          <input type="checkbox" class="risk" data-points="4">
+          <div>
+            <b>Established cardiovascular disease</b>
+            <small>Potential ongoing benefit beyond weight alone.</small>
+          </div>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" class="risk" data-points="4">
+          <div>
+            <b>Type 2 diabetes</b>
+            <small>Stopping may risk glycemic rebound.</small>
+          </div>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" class="risk" data-points="3">
+          <div>
+            <b>MASH with fibrosis</b>
+            <small>Potential indication-specific benefit.</small>
+          </div>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" class="risk" data-points="3">
+          <div>
+            <b>Moderate-to-severe OSA</b>
+            <small>Risk of recurrence with regain.</small>
+          </div>
+        </label>
+
+        <div class="range">
+
+          <b>Percent weight lost on incretin therapy</b>
+
+          <div style="margin-top:10px;">
+            <span id="lossValue">15%</span>
+          </div>
+
+          <input type="range" id="weightLoss" min="0" max="35" value="15">
+
+        </div>
+
+        <label class="check">
+          <input type="checkbox" class="risk" data-points="-2">
+          <div>
+            <b>Correctable driver addressed</b>
+            <small>Example: obesogenic medication changed.</small>
+          </div>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" class="risk" data-points="-2">
+          <div>
+            <b>Strong lifestyle stability</b>
+            <small>High physical activity and structured nutrition.</small>
+          </div>
+        </label>
+
+      </div>
+
+      <div class="result">
+
+        <div class="badge">
+          Sample Calculation • Not Medical Advice
+        </div>
+
+        <div class="score" id="score">
+          0
+        </div>
+
+        <div class="tier mod" id="tier">
+          Moderate concern
+        </div>
+
+        <p id="interpretation" class="lead">
+          Mixed factors are present.
+        </p>
+
+        <ul id="drivers"></ul>
+
+        <div class="warning">
+          This prototype is intended for conceptual education and future research framing only.
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- SUPPORT -->
+
+  <section id="support" class="tab card">
+
+    <h2>If De-escalation Is Pursued</h2>
+
+    <p class="lead">
+      These are not taper instructions. These are conceptual domains future off-ramp research may need to study.
+    </p>
+
+    <ul>
+      <li>Structured nutrition and physical activity</li>
+      <li>Close longitudinal weight monitoring</li>
+      <li>Self-monitoring and behavioral support</li>
+      <li>Clinician-supervised relapse surveillance</li>
+      <li>Clear reinitiation thresholds</li>
+      <li>Shared decision-making</li>
+    </ul>
+
+    <div class="warning">
+      No validated patient profile reliably predicts safe discontinuation of incretin therapy without weight regain.
+    </div>
+
+  </section>
+
+  <!-- REFERENCES -->
+
+  <section id="refs" class="tab card">
+
+    <h2>Reference Shelf</h2>
+
+    <p class="lead">
+      Concise references supporting the conceptual framework.
+    </p>
+
+    <div class="ref-grid">
+
+      <div class="ref">
+        1. Yanovski SZ, Yanovski JA. Long-term drug treatment for obesity. JAMA. 2014.
+      </div>
+
+      <div class="ref">
+        2. ADA Standards of Care in Diabetes. Diabetes Care. 2026.
+      </div>
+
+      <div class="ref">
+        3. Yanovski SZ, Yanovski JA. Obesity treatment in primary care. JAMA Intern Med. 2024.
+      </div>
+
+      <div class="ref">
+        4. Berg S et al. GLP-1 discontinuation meta-analysis. Obesity Reviews. 2025.
+      </div>
+
+      <div class="ref">
+        5. Elmaleh-Sachs A et al. Obesity management in adults. JAMA. 2023.
+      </div>
+
+      <div class="ref">
+        6. FDA Orange Book and current labeling resources. 2026.
+      </div>
+
+      <div class="ref">
+        7. Zhou L et al. GLP-1 withdrawal meta-analysis. J Gen Intern Med. 2026.
+      </div>
+
+      <div class="ref">
+        8. The Obesity Society. Clinical Management of Obesity. 2025.
+      </div>
+
+      <div class="ref">
+        9. Mehrtash F et al. Lifestyle factors remain crucial with GLP-1s. JAMA Intern Med. 2025.
+      </div>
+
+      <div class="ref">
+        10. Rodriguez PJ et al. GLP-1 discontinuation and reinitiation. JAMA Netw Open. 2025.
+      </div>
+
+    </div>
+
+  </section>
+
+  <div class="footer">
+    Incretin READY Risk Explorer • Conceptual Prototype • Non-Validated • Educational Use Only
+  </div>
+
+</div>
+
+<script>
+
+function showTab(id, btn){
+
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.classList.remove('active');
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(button=>{
+    button.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const risks = document.querySelectorAll('.risk');
+const weightLoss = document.getElementById('weightLoss');
+
+function updateRisk(){
+
+  let score = 0;
+
+  risks.forEach(risk=>{
+    if(risk.checked){
+      score += Number(risk.dataset.points);
+    }
+  });
+
+  const loss = Number(weightLoss.value);
+
+  document.getElementById('lossValue').innerText = loss + "%";
+
+  if(loss >= 20){
+    score += 4;
+  } else if(loss >= 15){
+    score += 3;
+  } else if(loss >= 10){
+    score += 2;
+  }
+
+  document.getElementById('score').innerText = score;
+
+  const tier = document.getElementById('tier');
+  const interpretation = document.getElementById('interpretation');
+
+  tier.className = "tier";
+
+  if(score >= 8){
+
+    tier.classList.add('high');
+    tier.innerText = "High concern";
+    interpretation.innerText = "This sample profile contains higher concern features for relapse or loss of comorbidity benefit.";
+
+  } else if(score >= 4){
+
+    tier.classList.add('mod');
+    tier.innerText = "Moderate concern";
+    interpretation.innerText = "Mixed factors are present and close clinician-supervised monitoring would be important.";
+
+  } else {
+
+    tier.classList.add('low');
+    tier.innerText = "Lower concern";
+    interpretation.innerText = "Fewer high-concern features are present, though no validated profile predicts safe discontinuation.";
+
+  }
+}
+
+risks.forEach(risk=>{
+  risk.addEventListener('change', updateRisk);
+});
+
+weightLoss.addEventListener('input', updateRisk);
+
+updateRisk();
+
+</script>
+
+</body>
+</html>
